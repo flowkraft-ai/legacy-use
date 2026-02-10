@@ -14,6 +14,7 @@ env:
   REGISTRY: docker.io
   BACKEND_IMAGE: tjetzinger/legacy-use-backend
   FRONTEND_IMAGE: tjetzinger/legacy-use-frontend
+  TARGET_IMAGE: tjetzinger/legacy-use-target
 
 jobs:
   build-and-push:
@@ -67,9 +68,22 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Build and push target
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: infra/docker/legacy-use-target/Dockerfile
+          push: true
+          tags: |
+            ${{ env.TARGET_IMAGE }}:${{ steps.tag.outputs.tag }}
+            ${{ env.TARGET_IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       - name: Summary
         run: |
           echo "## 🐳 Images Published" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- \`${{ env.BACKEND_IMAGE }}:${{ steps.tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- \`${{ env.FRONTEND_IMAGE }}:${{ steps.tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- \`${{ env.TARGET_IMAGE }}:${{ steps.tag.outputs.tag }}\`" >> $GITHUB_STEP_SUMMARY
